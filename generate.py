@@ -156,6 +156,7 @@ def draw(calendar):
 <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="-37" y1="0" x2="-12" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="-60" width="1280" height="420"><feGaussianBlur stdDeviation="20"/></filter>
+<clipPath id="pool"><rect y="{GROUND}" width="{W}" height="64"/></clipPath>
 <clipPath id="bar"><rect x="{LEFT}" y="{GROUND - 1}" width="{RIGHT - LEFT}" height="3" rx="1.5"/></clipPath>
 </defs>
 <style>
@@ -175,7 +176,7 @@ def draw(calendar):
 <rect width="{W}" height="400" fill="#050607"/>
 {sky}
 <g fill="#fff">{"".join(stars)}</g>
-<g transform="translate(0 {GROUND}) scale(1 -1)">{horse}</g>
+<g clip-path="url(#pool)"><g transform="translate(0 {GROUND}) scale(1 -1)">{horse}</g></g>
 <rect y="{GROUND}" width="{W}" height="{400 - GROUND}" fill="url(#water)"/>
 <g clip-path="url(#bar)"><rect y="{GROUND - 1}" width="{W}" height="3" fill="#fff" fill-opacity=".16"/>
 <rect class="run" x="{-2 * W}" y="{GROUND - 1}" width="{2 * W}" height="3" fill="#fff" fill-opacity=".85" style="transform:translateX(640px);animation-delay:-{opening:.2f}s"/></g>

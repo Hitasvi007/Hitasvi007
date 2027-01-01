@@ -1,10 +1,12 @@
 """Draw assets/banner.svg from a year of GitHub contributions.
 
 Each star is a day, brighter for more contributions. A mustang
-gallops across the year left to right, faster through busier weeks.
+gallops across the year left to right, faster through busier weeks, and the
+ground fills behind it like a playback bar. The aurora rises with activity.
 
 Usage: python3 generate.py <login>   (needs an authenticated `gh`)
 """
+import datetime
 import json
 import math
 import random
@@ -82,6 +84,24 @@ HORSE = ('<g class="horse">'
          + '</g>' + leg("f", 25, -43, .56, "near") + leg("h", -27, -47, 0, "near") + '</g>')
 
 
+def aurora(levels, step, base, swell, phase, name, colour, width, strength):
+    """One ribbon: height and brightness follow activity averaged over nearby weeks."""
+    points, stops = [], []
+    for i in range(0, len(levels) + 4, 4):
+        near = levels[max(0, i - 4):i + 5]
+        level = sum(near) / len(near)
+        x = LEFT + i * step
+        points.append((x, base - swell * level + 16 * math.sin(i / 7 + phase)))
+        edge = min(1, i / 8, max(0, len(levels) - i) / 5)
+        stops.append(f'<stop offset="{min(1, i / len(levels)):.3f}" stop-color="{colour}" stop-opacity="{strength * level * edge:.2f}"/>')
+    d = f"M{points[0][0]:.0f} {points[0][1]:.0f}"
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        mid = (x0 + x1) / 2
+        d += f"C{mid:.0f} {y0:.0f} {mid:.0f} {y1:.0f} {x1:.0f} {y1:.0f}"
+    return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{LEFT}" x2="{RIGHT}" y1="0" y2="0">{"".join(stops)}</linearGradient>'
+            f'<g class="{name}"><path d="{d}" fill="none" stroke="url(#{name})" stroke-width="{width}" filter="url(#blur)"/></g>')
+
+
 def draw(calendar):
     weeks = calendar["weeks"]
     path = pace(weeks)
@@ -101,13 +121,13 @@ def draw(calendar):
     totals = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in weeks]
     top = math.log1p(max(totals)) or 1
     bright = sorted((d["contributionCount"] for w in weeks for d in w["contributionDays"]), reverse=True)[:6][-1]
-    stars, haze = [], []
+    stars = []
     step = (RIGHT - LEFT) / len(weeks)
+    levels = [math.log1p(t) / top for t in totals]
+    sky = (aurora(levels, step, 215, 90, 0, "green", "#0c9a6c", 40, .8)
+           + aurora(levels, step, 235, 60, 2, "violet", "#5140c4", 46, .9))
+    first, last = (datetime.date.fromisoformat(d["date"]) for d in (weeks[0]["contributionDays"][0], weeks[-1]["contributionDays"][-1]))
     for i, week in enumerate(weeks):
-        level = math.log1p(totals[i]) / top
-        rng = random.Random(week["contributionDays"][0]["date"])
-        haze.append(f'<ellipse cx="{LEFT + (i + .5) * step:.0f}" cy="{165 - 95 * i / len(weeks) + rng.uniform(-38, 38):.0f}" '
-                    f'rx="{rng.uniform(30, 75):.0f}" ry="{rng.uniform(14, 40):.0f}" fill-opacity="{.085 * level ** 2 * rng.uniform(.4, 1):.3f}"/>')
         passing = path[i + 1][0]      # when the horse reaches this week
         dots = []
         for day in week["contributionDays"]:
@@ -135,13 +155,15 @@ def draw(calendar):
 <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050607" stop-opacity=".72"/><stop offset=".6" stop-color="#050607"/></linearGradient>
 <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="-37" y1="0" x2="-12" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<filter id="blur" filterUnits="userSpaceOnUse" x="0" y="-60" width="1280" height="380"><feGaussianBlur stdDeviation="20"/></filter>
-<linearGradient id="ground"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" filterUnits="userSpaceOnUse" x="0" y="-60" width="1280" height="420"><feGaussianBlur stdDeviation="20"/></filter>
+<clipPath id="bar"><rect x="{LEFT}" y="{GROUND - 1}" width="{RIGHT - LEFT}" height="3" rx="1.5"/></clipPath>
 </defs>
 <style>
 {run}{gallop}
+@keyframes drift{{0%{{transform:translateY(-9px)}}100%{{transform:translateY(11px)}}}}
 @keyframes pass{{0%{{opacity:1}}30%,97%{{opacity:.72}}100%{{opacity:1}}}}
 .run{{animation:run {CROSSING}s linear infinite}}
+.green{{animation:drift 13s ease-in-out infinite alternate}}.violet{{animation:drift 17s ease-in-out -9s infinite alternate}}
 .week{{opacity:.8;animation:pass {CROSSING}s linear infinite}}
 .fu,.fl,.hu,.hl{{animation:{STRIDE}s ease-in-out infinite}}
 .fu{{animation-name:fu;transform:rotate(-30deg)}}.fl{{animation-name:fl;transform:rotate(20deg)}}
@@ -151,15 +173,18 @@ def draw(calendar):
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 </style>
 <rect width="{W}" height="400" fill="#050607"/>
-<g fill="#dfe6f0" filter="url(#blur)">{"".join(haze)}</g>
+{sky}
 <g fill="#fff">{"".join(stars)}</g>
 <g transform="translate(0 {GROUND}) scale(1 -1)">{horse}</g>
 <rect y="{GROUND}" width="{W}" height="{400 - GROUND}" fill="url(#water)"/>
-<path d="M0 {GROUND}H{W}V{GROUND + 1}H0Z" fill="url(#ground)"/>
+<g clip-path="url(#bar)"><rect y="{GROUND - 1}" width="{W}" height="3" fill="#fff" fill-opacity=".16"/>
+<rect class="run" x="{-2 * W}" y="{GROUND - 1}" width="{2 * W}" height="3" fill="#fff" fill-opacity=".85" style="transform:translateX(640px);animation-delay:-{opening:.2f}s"/></g>
 <g transform="translate(0 {GROUND})">{horse}</g>
 <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-<text x="60" y="372" font-size="27" font-weight="500" letter-spacing="-.2" fill="#e6e9ed">Hitasvi</text>
-<text x="1220" y="372" text-anchor="end" font-size="19" fill="#747b85">{total} contributions in the last year</text>
+<text x="60" y="344" font-size="17" fill="#747b85">{first:%b %Y}</text>
+<text x="1220" y="344" text-anchor="end" font-size="17" fill="#747b85">{last:%b %Y}</text>
+<text x="60" y="381" font-size="27" font-weight="500" letter-spacing="-.2" fill="#e6e9ed">Hitasvi</text>
+<text x="1220" y="380" text-anchor="end" font-size="19" fill="#747b85">{total} contributions in the last year</text>
 </g>
 </svg>
 '''

@@ -2,7 +2,7 @@
 
 I work in AI security, across research and development, in Melbourne. Most of it is private. Find me on [LinkedIn](https://linkedin.com/in/hitasvis).
 
-<img src="assets/stack.svg" width="100%" alt="Tech stack: mostly Python, JavaScript and TypeScript, with React, Node.js, FastAPI and PostgreSQL.">
+<img src="assets/stack.svg" width="100%" alt="Tech stack: mostly Python, JavaScript and TypeScript, with PyTorch, Burp Suite, React, Node.js, FastAPI and PostgreSQL.">
 
 | Publication | Journal |
 | :-- | :-- |

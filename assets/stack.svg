@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 230" role="img" aria-labelledby="t">
-<title id="t">Tech stack: Python, JavaScript, TypeScript, React, Node.js, FastAPI, PostgreSQL</title>
+<title id="t">Tech stack: Python, JavaScript, TypeScript, PyTorch, Burp Suite, React, Node.js, FastAPI, PostgreSQL</title>
 <defs><radialGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 <rect width="1280" height="230" fill="#050607"/>
 <circle cx="483" cy="77" r="0.5" fill="#fff" fill-opacity="0.32"/>
@@ -122,25 +122,31 @@
 <circle cx="591" cy="156" r="0.8" fill="#fff" fill-opacity="0.31"/>
 <circle cx="305" cy="167" r="0.6" fill="#fff" fill-opacity="0.39"/>
 <circle cx="166" cy="143" r="0.6" fill="#fff" fill-opacity="0.31"/>
-<path d="M187 113L355 67" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<path d="M188 119L542 141" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<path d="M576 134L700 74" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<path d="M732 73L852 127" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<path d="M578 142L850 134" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<path d="M884 127L994 77" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<path d="M1025 80L1115 136" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
-<circle cx="170" cy="118" r="45.0" fill="url(#g)"/><circle cx="170" cy="118" r="10.0" fill="#fff"/>
-<text x="170" y="168" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="29" fill="#e6e9ed">Python</text>
-<circle cx="372" cy="62" r="14.4" fill="url(#g)"/><circle cx="372" cy="62" r="3.2" fill="#fff"/>
-<text x="372" y="40" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">FastAPI</text>
-<circle cx="560" cy="142" r="39.1" fill="url(#g)"/><circle cx="560" cy="142" r="8.7" fill="#fff"/>
-<text x="560" y="192" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="29" fill="#e6e9ed">JavaScript</text>
-<circle cx="716" cy="66" r="14.4" fill="url(#g)"/><circle cx="716" cy="66" r="3.2" fill="#fff"/>
-<text x="716" y="44" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">React</text>
-<circle cx="868" cy="134" r="28.1" fill="url(#g)"/><circle cx="868" cy="134" r="6.2" fill="#fff"/>
-<text x="868" y="184" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="29" fill="#e6e9ed">TypeScript</text>
-<circle cx="1010" cy="70" r="14.4" fill="url(#g)"/><circle cx="1010" cy="70" r="3.2" fill="#fff"/>
-<text x="1010" y="48" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">Node.js</text>
-<circle cx="1130" cy="146" r="14.4" fill="url(#g)"/><circle cx="1130" cy="146" r="3.2" fill="#fff"/>
-<text x="1130" y="196" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">PostgreSQL</text>
+<path d="M216 122L128 74" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M247 121L330 71" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M250 126L502 76" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M250 131L612 141" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M646 133L749 73" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M781 72L884 126" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M648 141L882 135" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M916 126L1009 76" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<path d="M1040 77L1135 133" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>
+<circle cx="232" cy="130" r="45.0" fill="url(#g)"/><circle cx="232" cy="130" r="10.0" fill="#fff"/>
+<text x="232" y="180" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="29" fill="#e6e9ed">Python</text>
+<circle cx="345" cy="62" r="14.4" fill="url(#g)"/><circle cx="345" cy="62" r="3.2" fill="#fff"/>
+<text x="345" y="40" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">PyTorch</text>
+<circle cx="520" cy="72" r="14.4" fill="url(#g)"/><circle cx="520" cy="72" r="3.2" fill="#fff"/>
+<text x="520" y="50" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">FastAPI</text>
+<circle cx="630" cy="142" r="39.1" fill="url(#g)"/><circle cx="630" cy="142" r="8.7" fill="#fff"/>
+<text x="630" y="192" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="29" fill="#e6e9ed">JavaScript</text>
+<circle cx="765" cy="64" r="14.4" fill="url(#g)"/><circle cx="765" cy="64" r="3.2" fill="#fff"/>
+<text x="765" y="42" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">React</text>
+<circle cx="900" cy="134" r="28.1" fill="url(#g)"/><circle cx="900" cy="134" r="6.2" fill="#fff"/>
+<text x="900" y="184" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="29" fill="#e6e9ed">TypeScript</text>
+<circle cx="112" cy="66" r="14.4" fill="url(#g)"/><circle cx="112" cy="66" r="3.2" fill="#fff"/>
+<text x="112" y="44" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">Burp Suite</text>
+<circle cx="1025" cy="68" r="14.4" fill="url(#g)"/><circle cx="1025" cy="68" r="3.2" fill="#fff"/>
+<text x="1025" y="46" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">Node.js</text>
+<circle cx="1150" cy="142" r="14.4" fill="url(#g)"/><circle cx="1150" cy="142" r="3.2" fill="#fff"/>
+<text x="1150" y="192" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#9299a3">PostgreSQL</text>
 </svg>

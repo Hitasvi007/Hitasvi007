@@ -2,7 +2,7 @@
 
 Each star is a day, brighter for more contributions. A mustang
 gallops across the year left to right, faster through busier weeks, and the
-ground fills behind it like a playback bar. The aurora rises with activity.
+ground fills behind it like a playback bar. Each ray of the aurora is a day too.
 
 Usage: python3 generate.py <login>   (needs an authenticated `gh`)
 """
@@ -18,6 +18,7 @@ LEFT, RIGHT = 60, 1220          # first and last week
 START, END = -130, W + 130      # off screen, so the loop has no visible jump
 CROSSING = 20                   # seconds to cross the banner
 STRIDE = 0.8                    # seconds per gallop stride
+WAVES, SHIMMER = 8, 7           # groups of rays brightening in turn, and seconds per ripple
 
 QUERY = """query($login:String!){user(login:$login){contributionsCollection{
 contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount}}}}}}"""
@@ -84,22 +85,29 @@ HORSE = ('<g class="horse">'
          + '</g>' + leg("f", 25, -43, .56, "near") + leg("h", -27, -47, 0, "near") + '</g>')
 
 
-def aurora(levels, step, base, swell, phase, name, colour, width, strength):
-    """One ribbon: height and brightness follow activity averaged over nearby weeks."""
-    points, stops = [], []
-    for i in range(0, len(levels) + 4, 4):
-        near = levels[max(0, i - 4):i + 5]
-        level = sum(near) / len(near)
-        x = LEFT + i * step
-        points.append((x, base - swell * level + 16 * math.sin(i / 7 + phase)))
-        edge = min(1, i / 8, max(0, len(levels) - i) / 5)
-        stops.append(f'<stop offset="{min(1, i / len(levels)):.3f}" stop-color="{colour}" stop-opacity="{strength * level * edge:.2f}"/>')
-    d = f"M{points[0][0]:.0f} {points[0][1]:.0f}"
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        mid = (x0 + x1) / 2
-        d += f"C{mid:.0f} {y0:.0f} {mid:.0f} {y1:.0f} {x1:.0f} {y1:.0f}"
-    return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{LEFT}" x2="{RIGHT}" y1="0" y2="0">{"".join(stops)}</linearGradient>'
-            f'<g class="{name}"><path d="{d}" fill="none" stroke="url(#{name})" stroke-width="{width}" filter="url(#blur)"/></g>')
+def aurora(days, busiest):
+    """Two folded curtains of light. Each day is one ray: busier days burn taller and brighter."""
+    raw = [math.log1p(d["contributionCount"]) / math.log1p(busiest) for d in days]
+    gap = (RIGHT - LEFT) / len(days)
+
+    def curtain(base, folds, reach, tall, strength, width):
+        waves = [[] for _ in range(WAVES)]
+        for i, day in enumerate(days):
+            near = raw[max(0, i - reach):i + reach + 1]
+            level = (sum(near) / len(near) + raw[i]) / 2
+            grain = random.Random(day["date"] + str(tall)).uniform(.7, 1.15)
+            edge = min(1, i / 55, (len(days) - i) / 34)
+            x = LEFT + i * gap
+            y = base + sum(a * math.sin(x / l + p) for a, l, p in folds)
+            h = tall * (.4 + .95 * level) * grain
+            waves[i // 6 % WAVES].append(
+                f'<rect x="{x:.0f}" y="{y - h:.0f}" width="{width}" height="{h:.0f}" opacity="{min(1, strength * (.04 + 1.5 * level ** 1.3) * grain * edge):.2f}"/>')
+        return "".join(f'<g class="ray" style="animation-delay:-{k * SHIMMER / WAVES:.2f}s">{"".join(w)}</g>' for k, w in enumerate(waves))
+
+    back = curtain(188, [(18, 150, 1.5), (8, 61, 0)], 10, 130, .45, 12)
+    front = curtain(226, [(18, 118, 0), (9, 47, 2)], 3, 178, .95, 7)
+    return (f'<g fill="url(#far-ray)" filter="url(#haze)">{back}</g>'
+            f'<g fill="url(#near-ray)" filter="url(#soft)">{front}</g>')
 
 
 def draw(calendar):
@@ -118,14 +126,10 @@ def draw(calendar):
         frames("rock", [(0, "translateY(1px) rotate(3deg)"), (50, "translateY(-4px) rotate(-4deg)"), (100, "translateY(1px) rotate(3deg)")]),
     ])
 
-    totals = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in weeks]
-    top = math.log1p(max(totals)) or 1
     bright = sorted((d["contributionCount"] for w in weeks for d in w["contributionDays"]), reverse=True)[:6][-1]
     stars = []
     step = (RIGHT - LEFT) / len(weeks)
-    levels = [math.log1p(t) / top for t in totals]
-    sky = (aurora(levels, step, 215, 90, 0, "green", "#0c9a6c", 40, .8)
-           + aurora(levels, step, 235, 60, 2, "violet", "#5140c4", 46, .9))
+    sky = aurora([d for w in weeks for d in w["contributionDays"]], busiest)
     first, last = (datetime.date.fromisoformat(d["date"]) for d in (weeks[0]["contributionDays"][0], weeks[-1]["contributionDays"][-1]))
     for i, week in enumerate(weeks):
         passing = path[i + 1][0]      # when the horse reaches this week
@@ -134,10 +138,10 @@ def draw(calendar):
             rng = random.Random(day["date"])   # a day keeps its place as the year scrolls
             level = math.log1p(day["contributionCount"]) / math.log1p(busiest)
             x = LEFT + (i + .5) * step + rng.uniform(-16, 16)
-            y = 22 + 225 * ((day["weekday"] + rng.random()) / 7) ** 1.5   # denser overhead
+            y = 14 + 165 * rng.random() ** 1.25   # dense overhead, thinning down into the aurora
             if day["contributionCount"] >= max(bright, 1) and level > .6:
-                dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="url(#glow)"/>')
-            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{.6 + 2.3 * level:.2f}" fill-opacity="{.22 + .78 * level:.2f}"/>')
+                dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="16" fill="url(#glow)"/>')
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{.7 + 2.7 * level:.2f}" fill-opacity="{min(1, .25 + 1.1 * level):.2f}"/>')
         stars.append(f'<g class="week" style="animation-delay:{passing - CROSSING - opening:.2f}s">{"".join(dots)}</g>')
 
     total = f'{calendar["totalContributions"]:,}'
@@ -145,7 +149,7 @@ def draw(calendar):
              f'<g transform="translate(0 5) scale(1.3)">{HORSE}</g></g>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 400" role="img" aria-labelledby="t d">
 <title id="t">Hitasvi: {total} contributions in the last year</title>
-<desc id="d">A night sky where each star is a day of contributions. A mustang gallops beneath it, faster through busier weeks.</desc>
+<desc id="d">A night sky where each star, and each ray of the northern lights, is a day of contributions. A mustang gallops beneath it, faster through busier weeks.</desc>
 <defs>
 <linearGradient id="coat" gradientUnits="userSpaceOnUse" x1="6" y1="-92" x2="-4" y2="-35"><stop offset="0" stop-color="#e9edf1"/><stop offset=".42" stop-color="#a3aab4"/><stop offset=".72" stop-color="#565d67"/><stop offset="1" stop-color="#23272d"/></linearGradient>
 <linearGradient id="near" gradientUnits="userSpaceOnUse" x1="0" y1="-6" x2="0" y2="22"><stop offset="0" stop-color="#565d67" stop-opacity="0"/><stop offset=".45" stop-color="#565d67"/><stop offset="1" stop-color="#7d848e"/></linearGradient>
@@ -155,16 +159,20 @@ def draw(calendar):
 <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050607" stop-opacity=".72"/><stop offset=".6" stop-color="#050607"/></linearGradient>
 <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="-37" y1="0" x2="-12" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<filter id="blur" filterUnits="userSpaceOnUse" x="0" y="-60" width="1280" height="420"><feGaussianBlur stdDeviation="20"/></filter>
+<linearGradient id="near-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c13bd6" stop-opacity="0"/><stop offset=".18" stop-color="#b23fdc" stop-opacity=".14"/><stop offset=".34" stop-color="#8f42e0" stop-opacity=".4"/><stop offset=".54" stop-color="#2f8fd0" stop-opacity=".5"/><stop offset=".7" stop-color="#17d69a" stop-opacity=".8"/><stop offset=".9" stop-color="#5dffa0"/><stop offset="1" stop-color="#b8ffb0" stop-opacity="0"/></linearGradient>
+<linearGradient id="far-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0409a" stop-opacity="0"/><stop offset=".35" stop-color="#a040e0" stop-opacity=".6"/><stop offset=".75" stop-color="#1fc8a8"/><stop offset="1" stop-color="#1fc8a8" stop-opacity="0"/></linearGradient>
+<radialGradient id="shore" cx=".5" cy="0" r="1" gradientTransform="translate(.25 0) scale(.5 1)"><stop offset="0" stop-color="#2fe59a" stop-opacity=".1"/><stop offset="1" stop-color="#2fe59a" stop-opacity="0"/></radialGradient>
+<filter id="soft" filterUnits="userSpaceOnUse" x="0" y="-40" width="1280" height="340"><feGaussianBlur stdDeviation="3.2 5"/></filter>
+<filter id="haze" filterUnits="userSpaceOnUse" x="0" y="-40" width="1280" height="340"><feGaussianBlur stdDeviation="11 9"/></filter>
 <clipPath id="pool"><rect y="{GROUND}" width="{W}" height="64"/></clipPath>
 <clipPath id="bar"><rect x="{LEFT}" y="{GROUND - 1}" width="{RIGHT - LEFT}" height="3" rx="1.5"/></clipPath>
 </defs>
 <style>
 {run}{gallop}
-@keyframes drift{{0%{{transform:translateY(-9px)}}100%{{transform:translateY(11px)}}}}
-@keyframes pass{{0%{{opacity:1}}30%,97%{{opacity:.72}}100%{{opacity:1}}}}
+@keyframes shimmer{{0%,100%{{opacity:1}}50%{{opacity:.5}}}}
+@keyframes pass{{0%{{opacity:1}}30%,97%{{opacity:.85}}100%{{opacity:1}}}}
 .run{{animation:run {CROSSING}s linear infinite}}
-.green{{animation:drift 13s ease-in-out infinite alternate}}.violet{{animation:drift 17s ease-in-out -9s infinite alternate}}
+.ray{{animation:shimmer {SHIMMER}s ease-in-out infinite}}
 .week{{opacity:.8;animation:pass {CROSSING}s linear infinite}}
 .fu,.fl,.hu,.hl{{animation:{STRIDE}s ease-in-out infinite}}
 .fu{{animation-name:fu;transform:rotate(-30deg)}}.fl{{animation-name:fl;transform:rotate(20deg)}}
@@ -178,6 +186,7 @@ def draw(calendar):
 <g fill="#fff">{"".join(stars)}</g>
 <g clip-path="url(#pool)"><g transform="translate(0 {GROUND}) scale(1 -1)">{horse}</g></g>
 <rect y="{GROUND}" width="{W}" height="{400 - GROUND}" fill="url(#water)"/>
+<rect y="{GROUND}" width="{W}" height="60" fill="url(#shore)"/>
 <g clip-path="url(#bar)"><rect y="{GROUND - 1}" width="{W}" height="3" fill="#fff" fill-opacity=".16"/>
 <rect class="run" x="{-2 * W}" y="{GROUND - 1}" width="{2 * W}" height="3" fill="#fff" fill-opacity=".85" style="transform:translateX(640px);animation-delay:-{opening:.2f}s"/></g>
 <g transform="translate(0 {GROUND})">{horse}</g>
